@@ -1,1 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Macro Terminal Dashboard</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            background-color: var(--tg-theme-bg-color, #0f172a);
+            color: var(--tg-theme-text-color, #f8fafc);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+        .card {
+            background-color: var(--tg-theme-secondary-bg-color, #1e293b);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        .sentiment-bullish { color: #22c55e; }
+        .sentiment-bearish { color: #ef4444; }
+        .sentiment-neutral { color: #94a3b8; }
+    </style>
+</head>
+<body class="p-4">
+    <header class="mb-6">
+        <h1 class="text-2xl font-bold">Macro Terminal</h1>
+        <p class="text-sm opacity-70">Real-time Sentiment Analysis</p>
+    </header>
 
+    <section>
+        <h2 class="text-xs font-semibold uppercase tracking-wider mb-3 opacity-50">Currency Pairs</h2>
+        <div id="pairs-list">
+            <div class="card animate-pulse bg-slate-700 h-20"></div>
+        </div>
+    </section>
+
+    <section class="mt-6">
+        <h2 class="text-xs font-semibold uppercase tracking-wider mb-3 opacity-50">Stocks & Indices</h2>
+        <div id="stocks-list">
+            <div class="card animate-pulse bg-slate-700 h-20"></div>
+        </div>
+    </section>
+
+    <section class="mt-6">
+        <h2 class="text-xs font-semibold uppercase tracking-wider mb-3 opacity-50">Commodities</h2>
+        <div id="commodities-list">
+            <div class="card animate-pulse bg-slate-700 h-20"></div>
+        </div>
+    </section>
+
+    <script>
+        // Initialize Telegram WebApp
+        const tele = window.Telegram.WebApp;
+        tele.expand(); // Opens the app to full height
+
+        // Placeholder function to simulate data fetching from your Python Bot
+        // In Step 5, we will point this to your actual bot API
+        async function fetchMacroData() {
+            try {
+                // For now, this is mock data. Once your bot/api_server.py is live, 
+                // you'll change this URL to your server address.
+                const mockData = {
+                    pairs: [{ name: "EUR/USD", sentiment: "Bullish", detail: "CPI Beat" }],
+                    stocks: [{ name: "S&P 500", sentiment: "Neutral", detail: "Wait for FOMC" }],
+                    commodities: [{ name: "Gold", sentiment: "Bearish", detail: "DXY Strength" }]
+                };
+
+                renderCategory('pairs-list', mockData.pairs);
+                renderCategory('stocks-list', mockData.stocks);
+                renderCategory('commodities-list', mockData.commodities);
+            } catch (e) {
+                console.error("Failed to load macro data", e);
+            }
+        }
+
+        function renderCategory(elementId, items) {
+            const container = document.getElementById(elementId);
+            container.innerHTML = '';
+            items.forEach(item => {
+                const colorClass = `sentiment-${item.sentiment.toLowerCase()}`;
+                container.innerHTML += `
+                    <div class="card">
+                        <div class="flex justify-between items-center">
+                            <span class="font-bold">${item.name}</span>
+                            <span class="text-sm font-bold ${colorClass}">${item.sentiment}</span>
+                        </div>
+                        <p class="text-xs mt-2 opacity-80">${item.detail}</p>
+                    </div>
+                `;
+            });
+        }
+
+        // Call fetch on load
+        fetchMacroData();
+        
+        // Impact haptic feedback for that pro feel
+        tele.HapticFeedback.impactOccurred('medium');
+    </script>
+</body>
+</html>
